@@ -71,29 +71,18 @@ namespace SLauncher
       StartWithWindowsToggleSwitch.OnContent = LocalizationManager.GetString("ToggleSwitchOn");
        StartWithWindowsToggleSwitch.OffContent = LocalizationManager.GetString("ToggleSwitchOff");
 
-  // Grid alignment combo box items - Save current setting value (Left/Center)
-  string savedPosition = UserSettingsClass.GridPosition;
         _updatingLocalizedSettings = true;
         GridAlignComboBox.Items.Clear();
-          GridAlignComboBox.Items.Add(LocalizationManager.GetString("GridAlignmentLeft"));
-   GridAlignComboBox.Items.Add(LocalizationManager.GetString("GridAlignmentCenter"));
-
-    // Restore selection based on saved position (not translated text)
-   if (savedPosition == "Left")
-   {
-  GridAlignComboBox.SelectedIndex = 0;
- }
-           else if (savedPosition == "Center")
-    {
-          GridAlignComboBox.SelectedIndex = 1;
-  }
-       else
-  {
-          // Default to Left
-          GridAlignComboBox.SelectedIndex = 0;
-  }
-
-       _updatingLocalizedSettings = false;
+        GridAlignComboBox.Items.Add(LocalizationManager.GetString("GridAlignmentLeft"));
+        GridAlignComboBox.Items.Add(LocalizationManager.GetString("GridAlignmentCenter"));
+        GridAlignComboBox.Items.Add(LocalizationManager.GetString("GridAlignmentFixedColumns"));
+        GridAlignComboBox.SelectedIndex = UserSettingsClass.GridPosition switch
+        {
+            "Center" => 1,
+            "FixedColumns" => 2,
+            _ => 0
+        };
+        _updatingLocalizedSettings = false;
 
        // Cache buttons
          ClearCacheButton.Content = LocalizationManager.GetString("SettingsClearCacheButton");

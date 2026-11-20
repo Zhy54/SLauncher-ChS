@@ -429,6 +429,9 @@
   <data name="GridAlignmentCenter" xml:space="preserve">
     <value>Center</value>
   </data>
+  <data name="GridAlignmentFixedColumns" xml:space="preserve">
+    <value>Fixed columns</value>
+  </data>
   <data name="SettingsLanguage" xml:space="preserve">
     <value>Language</value>
   </data>

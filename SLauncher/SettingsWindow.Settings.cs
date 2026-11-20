@@ -25,17 +25,15 @@ namespace SLauncher
         private void GridAlignComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
      {
     if (_updatingLocalizedSettings) return;
-    // Save position as "Left" or "Center" (not translated text)
-       if (GridAlignComboBox.SelectedIndex == 0)
-     {
-                UserSettingsClass.GridPosition = "Left";
-  }
-    else if (GridAlignComboBox.SelectedIndex == 1)
-     {
-         UserSettingsClass.GridPosition = "Center";
-    }
-      
+            if (GridAlignComboBox.SelectedIndex < 0) return;
+            UserSettingsClass.GridPosition = GridAlignComboBox.SelectedIndex switch
+            {
+                1 => "Center",
+                2 => "FixedColumns",
+                _ => "Left"
+            };
             UserSettingsClass.WriteSettingsFile();
+            App.MainWindow.ApplyGridAlignment();
 }
 
         /// <summary>

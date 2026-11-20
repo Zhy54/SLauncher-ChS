@@ -429,6 +429,9 @@
   <data name="GridAlignmentCenter" xml:space="preserve">
     <value>居中</value>
   </data>
+  <data name="GridAlignmentFixedColumns" xml:space="preserve">
+    <value>固定列（等边距）</value>
+  </data>
   <data name="SettingsLanguage" xml:space="preserve">
     <value>语言</value>
   </data>

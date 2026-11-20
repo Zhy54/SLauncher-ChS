@@ -160,14 +160,62 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             }
 
     // Align the GridView (Update from GridPosition)
-            if (UserSettingsClass.GridPosition == "Left")
-       {
-     AlignGridViewLeft();
-   }
-            else if (UserSettingsClass.GridPosition == "Center")
+            ApplyGridAlignment();
+        }
+
+        internal void ApplyGridAlignment()
+        {
+            if (UserSettingsClass.GridPosition == "FixedColumns")
             {
-    AlignGridViewCenter();
-         }
+                ItemsGridView.HorizontalAlignment = HorizontalAlignment.Stretch;
+                ItemsGridView.Width = double.NaN;
+                ItemsGridView.Padding = new Thickness(0);
+                ItemsGridView.ItemsPanel = (ItemsPanelTemplate)GridViewBackground.Resources["FixedColumnsPanel"];
+                ScrollViewerExtensions.SetVerticalScrollBarMargin(ItemsGridView, new Thickness(0));
+                if (ItemsGridView.ItemsPanelRoot is ItemsWrapGrid panel)
+                    SizeFixedColumns(panel);
+                return;
+            }
+
+            if (ItemsGridView.ReadLocalValue(ItemsControl.ItemsPanelProperty) != DependencyProperty.UnsetValue)
+            {
+                ItemsGridView.ClearValue(ItemsControl.ItemsPanelProperty);
+                ItemsGridView.ClearValue(Control.PaddingProperty);
+                ItemsGridView.Margin = new Thickness(20, 10, 20, 20);
+            }
+
+            if (UserSettingsClass.GridPosition == "Center")
+                AlignGridViewCenter();
+            else
+                AlignGridViewLeft();
+        }
+
+        private void FixedColumnsPanel_Loaded(object sender, RoutedEventArgs e)
+        {
+            SizeFixedColumns((ItemsWrapGrid)sender);
+        }
+
+        private void GridViewBackground_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (UserSettingsClass.GridPosition == "FixedColumns" && ItemsGridView?.ItemsPanelRoot is ItemsWrapGrid panel)
+                SizeFixedColumns(panel);
+        }
+
+        private void SizeFixedColumns(ItemsWrapGrid panel)
+        {
+            double width = GridViewBackground.ActualWidth;
+            if (width <= 0) return;
+
+            // The tile container has a trailing 4-DIP margin. Center the visible tiles.
+            const double gap = 4;
+            const double sideMargin = 20;
+            double cell = Math.Ceiling(105 * Math.Sqrt(UserSettingsClass.GridScale) + gap);
+            int columns = Math.Max(1, (int)Math.Floor((width - 2 * sideMargin + gap) / cell));
+            double left = Math.Max(0, (width - columns * cell + gap) / 2);
+            panel.ItemWidth = cell;
+            panel.MaximumRowsOrColumns = columns;
+            // Leave the unused space on the right available to the scrollbar.
+            ItemsGridView.Margin = new Thickness(left, 10, 0, 20);
         }
 
         /// <summary>
@@ -293,14 +341,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             }
    
           // Re-align the GridView
-         if (UserSettingsClass.GridPosition == "Left")
-{
-           AlignGridViewLeft();
-          }
-        else if (UserSettingsClass.GridPosition == "Center")
-  {
-    AlignGridViewCenter();
-       }
+            ApplyGridAlignment();
         }
 
         /// <summary>
@@ -394,14 +435,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
         private void WindowEx_SizeChanged(object sender, WindowSizeChangedEventArgs args)
         {
      // Align the GridView (Update from GridPosition)
-            if (UserSettingsClass.GridPosition == "Left")
-  {
-          AlignGridViewLeft();
-          }
-            else if (UserSettingsClass.GridPosition == "Center")
-  {
- AlignGridViewCenter();
-            }
+            ApplyGridAlignment();
         }
     }
 }

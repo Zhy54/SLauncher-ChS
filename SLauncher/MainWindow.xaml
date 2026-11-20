@@ -205,8 +205,16 @@
                     <!--  GridView and Empty Notice  -->
                     <Grid
                         x:Name="GridViewBackground"
+                        SizeChanged="GridViewBackground_SizeChanged"
                         Grid.Row="2"
                         Background="{ThemeResource ControlFillColorDefaultBrush}">
+
+                        <Grid.Resources>
+                            <ItemsPanelTemplate x:Key="FixedColumnsPanel">
+                                <ItemsWrapGrid Orientation="Horizontal" HorizontalAlignment="Left"
+                                               Loaded="FixedColumnsPanel_Loaded" />
+                            </ItemsPanelTemplate>
+                        </Grid.Resources>
 
                         <StackPanel
                             x:Name="EmptyNotice"

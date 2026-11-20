@@ -88,6 +88,7 @@
                         SelectedIndex="0">
                         <x:String>Left</x:String>
                         <x:String>Center</x:String>
+                        <x:String>Fixed columns</x:String>
                     </ComboBox>
                 </wct:SettingsCard>
 

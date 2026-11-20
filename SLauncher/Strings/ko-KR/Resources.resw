@@ -394,6 +394,9 @@
   <data name="GridAlignmentCenter" xml:space="preserve">
     <value>가운데</value>
   </data>
+  <data name="GridAlignmentFixedColumns" xml:space="preserve">
+    <value>고정 열 (균등 여백)</value>
+  </data>
   
   <data name="SettingsLanguage" xml:space="preserve">
     <value>언어</value>
