@@ -24,6 +24,16 @@ namespace SLauncher
             FullscreenSettingsCard.Description = LocalizationManager.GetString("SettingsFullscreenDescription");
             GridAlignmentSettingsCard.Header = LocalizationManager.GetString("SettingsGridAlignmentHeader");
             GridAlignmentSettingsCard.Description = LocalizationManager.GetString("SettingsGridAlignmentDescription");
+            KeepOpenOnLaunchSettingsCard.Header = LocalizationManager.GetString("SettingsKeepOpenOnLaunchHeader");
+            KeepOpenOnLaunchSettingsCard.Description = LocalizationManager.GetString("SettingsKeepOpenOnLaunchDescription");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(KeepOpenOnLaunchToggleSwitch, (string)KeepOpenOnLaunchSettingsCard.Header);
+            KeepOpenOnLaunchToggleSwitch.OnContent = LocalizationManager.GetString("ToggleSwitchOn");
+            KeepOpenOnLaunchToggleSwitch.OffContent = LocalizationManager.GetString("ToggleSwitchOff");
+            KeepInTaskbarSettingsCard.Header = LocalizationManager.GetString("SettingsKeepInTaskbarHeader");
+            KeepInTaskbarSettingsCard.Description = LocalizationManager.GetString("SettingsKeepInTaskbarDescription");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(KeepInTaskbarToggleSwitch, (string)KeepInTaskbarSettingsCard.Header);
+            KeepInTaskbarToggleSwitch.OnContent = LocalizationManager.GetString("ToggleSwitchOn");
+            KeepInTaskbarToggleSwitch.OffContent = LocalizationManager.GetString("ToggleSwitchOff");
             StartupSettingsCard.Header = LocalizationManager.GetString("SettingsStartWithWindowsHeader");
             StartupSettingsCard.Description = LocalizationManager.GetString("SettingsStartWithWindowsDescription");
             HotkeySettingsCard.Header = LocalizationManager.GetString("SettingsGlobalHotkeyHeader");

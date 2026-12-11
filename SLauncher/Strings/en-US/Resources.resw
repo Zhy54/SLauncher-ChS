@@ -252,6 +252,18 @@
   <data name="SettingsGridAlignmentDescription" xml:space="preserve">
     <value>Choose how to align the grid where your items are displayed.</value>
   </data>
+  <data name="SettingsKeepOpenOnLaunchHeader" xml:space="preserve">
+    <value>Keep window open after launching an item</value>
+  </data>
+  <data name="SettingsKeepOpenOnLaunchDescription" xml:space="preserve">
+    <value>Keep the SLauncher window open after starting an app or opening a file, folder, or website.</value>
+  </data>
+  <data name="SettingsKeepInTaskbarHeader" xml:space="preserve">
+    <value>Keep SLauncher in the taskbar</value>
+  </data>
+  <data name="SettingsKeepInTaskbarDescription" xml:space="preserve">
+    <value>Closing or hiding the window minimizes it to the Windows taskbar. To quit, choose Exit from the tray icon.</value>
+  </data>
   <data name="SettingsStartWithWindowsHeader" xml:space="preserve">
     <value>Start with Windows</value>
   </data>

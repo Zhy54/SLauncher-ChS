@@ -62,6 +62,13 @@ namespace SLauncher
      // Set startup toggle
             StartWithWindowsToggleSwitch.IsOn = UserSettingsClass.StartWithWindows;
 
+            KeepOpenOnLaunchToggleSwitch.IsOn = !UserSettingsClass.MinimizeOnItemLaunch;
+            KeepInTaskbarToggleSwitch.IsOn = UserSettingsClass.KeepInTaskbar;
+            KeepOpenOnLaunchToggleSwitch.Toggled += KeepOpenOnLaunchToggleSwitch_Toggled;
+            KeepInTaskbarToggleSwitch.Toggled += KeepInTaskbarToggleSwitch_Toggled;
+            KeepOpenOnLaunchToggleSwitch.Unloaded += (s, e) => KeepOpenOnLaunchToggleSwitch.Toggled -= KeepOpenOnLaunchToggleSwitch_Toggled;
+            KeepInTaskbarToggleSwitch.Unloaded += (s, e) => KeepInTaskbarToggleSwitch.Toggled -= KeepInTaskbarToggleSwitch_Toggled;
+
     // Update hotkey button text
             UpdateHotkeyButtonText();
 

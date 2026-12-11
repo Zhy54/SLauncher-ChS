@@ -163,6 +163,8 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             ApplyGridAlignment();
         }
 
+        private ItemsWrapGrid _fixedColumnsPanel;
+
         internal void ApplyGridAlignment()
         {
             if (UserSettingsClass.GridPosition == "FixedColumns")
@@ -172,13 +174,14 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
                 ItemsGridView.Padding = new Thickness(0);
                 ItemsGridView.ItemsPanel = (ItemsPanelTemplate)GridViewBackground.Resources["FixedColumnsPanel"];
                 ScrollViewerExtensions.SetVerticalScrollBarMargin(ItemsGridView, new Thickness(0));
-                if (ItemsGridView.ItemsPanelRoot is ItemsWrapGrid panel)
-                    SizeFixedColumns(panel);
+                if (_fixedColumnsPanel != null)
+                    SizeFixedColumns(_fixedColumnsPanel);
                 return;
             }
 
             if (ItemsGridView.ReadLocalValue(ItemsControl.ItemsPanelProperty) != DependencyProperty.UnsetValue)
             {
+                _fixedColumnsPanel = null;
                 ItemsGridView.ClearValue(ItemsControl.ItemsPanelProperty);
                 ItemsGridView.ClearValue(Control.PaddingProperty);
                 ItemsGridView.Margin = new Thickness(20, 10, 20, 20);
@@ -192,13 +195,14 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
 
         private void FixedColumnsPanel_Loaded(object sender, RoutedEventArgs e)
         {
-            SizeFixedColumns((ItemsWrapGrid)sender);
+            _fixedColumnsPanel = (ItemsWrapGrid)sender;
+            SizeFixedColumns(_fixedColumnsPanel);
         }
 
         private void GridViewBackground_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (UserSettingsClass.GridPosition == "FixedColumns" && ItemsGridView?.ItemsPanelRoot is ItemsWrapGrid panel)
-                SizeFixedColumns(panel);
+            if (UserSettingsClass.GridPosition == "FixedColumns" && _fixedColumnsPanel != null)
+                SizeFixedColumns(_fixedColumnsPanel);
         }
 
         private void SizeFixedColumns(ItemsWrapGrid panel)
@@ -211,7 +215,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             const double sideMargin = 20;
             double cell = Math.Ceiling(105 * Math.Sqrt(UserSettingsClass.GridScale) + gap);
             int columns = Math.Max(1, (int)Math.Floor((width - 2 * sideMargin + gap) / cell));
-            double left = Math.Max(0, (width - columns * cell + gap) / 2);
+            // Avoid rounding both the grid margin and the tile alignment upward.
+            double rasterScale = GridViewBackground.XamlRoot?.RasterizationScale ?? 1;
+            double left = Math.Max(0, Math.Floor((width - columns * cell + gap) * rasterScale / 2) / rasterScale);
             panel.ItemWidth = cell;
             panel.MaximumRowsOrColumns = columns;
             // Leave the unused space on the right available to the scrollbar.
@@ -421,9 +427,15 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             };
         }
 
-     // For fullscreen mode - Exit SLauncher
+        // Close button in fullscreen mode
         private void CloseButton_Click(object sender, RoutedEventArgs e)
         {
+            if (UserSettingsClass.KeepInTaskbar)
+            {
+                MinimizeOrHide();
+                return;
+            }
+
        // Save all tabs/items before exiting - Application.Current.Exit() does not reliably
        // raise WindowEx_Closed, so without this any changes since the last save were lost
        // (matches the save-before-exit done in the system tray icon's Exit handler)

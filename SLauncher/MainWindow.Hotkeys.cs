@@ -27,11 +27,7 @@ try
     {
    this.DispatcherQueue.TryEnqueue(() =>
      {
-           this.AppWindow.Show();
-  this.Activate();
-   
-           // Set focus to SearchBox
-  SearchBox.Focus(FocusState.Programmatic);
+          ShowLauncher();
       });
  });
 
@@ -40,11 +36,7 @@ try
          {
      this.DispatcherQueue.TryEnqueue(() =>
  {
-          this.AppWindow.Show();
-              this.Activate();
-   
-    // Set focus to SearchBox
-          SearchBox.Focus(FocusState.Programmatic);
+          ShowLauncher();
     });
    });
 
@@ -52,8 +44,7 @@ try
   {
    this.DispatcherQueue.TryEnqueue(() =>
 {
-         this.AppWindow.Show();
-  this.Activate();
+          ShowLauncher();
   
  // Open settings window
           var settingsWindow = new SettingsWindow();
@@ -84,18 +75,39 @@ catch (Exception ex)
             }
         }
 
-        /// <summary>
-        /// Handle window closing - minimize to tray if enabled
-/// </summary>
         private void Window_Closing(object sender, Microsoft.UI.Windowing.AppWindowClosingEventArgs args)
-  {
-  if (UserSettingsClass.MinimizeToTray)
-{
-  // Just minimize to tray, don't save yet (will save on actual close)
-        args.Cancel = true;
-       this.AppWindow.Hide();
-  }
-  // else: allow window to close, WindowEx_Closed will handle saving
+        {
+            if (UserSettingsClass.KeepInTaskbar || UserSettingsClass.MinimizeToTray)
+            {
+                args.Cancel = true;
+                MinimizeOrHide();
+            }
+        }
+
+        internal void MinimizeAfterItemLaunch()
+        {
+            if (UserSettingsClass.MinimizeOnItemLaunch)
+                MinimizeOrHide();
+        }
+
+        private void MinimizeOrHide()
+        {
+            if (UserSettingsClass.KeepInTaskbar)
+                UIFunctionsClass.MinimizeWindow(this);
+            else
+                AppWindow.Hide();
+        }
+
+        private void ShowLauncher()
+        {
+            if (!AppWindow.IsVisible)
+                AppWindow.Show();
+
+            if (UIFunctionsClass.IsWindowMinimized(this))
+                UIFunctionsClass.BringWindowToFront(this);
+
+            Activate();
+            SearchBox.Focus(FocusState.Programmatic);
         }
 
         /// <summary>
@@ -128,37 +140,12 @@ try
         }
         }
 
-        /// <summary>
-        /// Toggle window visibility (show/hide)
-        /// </summary>
         private void ToggleWindowVisibility()
-   {
-   try
-            {
-      // Check if window is visible
-     bool isVisible = this.AppWindow.IsVisible;
-
-   if (isVisible)
-       {
-    // Window is visible, hide it
-       System.Diagnostics.Debug.WriteLine("Ctrl+Space: Hiding window");
-    this.AppWindow.Hide();
-      }
-    else
-    {
-// Window is hidden, show it
-  System.Diagnostics.Debug.WriteLine("Ctrl+Space: Showing window");
-    this.AppWindow.Show();
-   this.Activate();
-   
-        // Set focus to SearchBox
-    SearchBox.Focus(FocusState.Programmatic);
-     }
-     }
-     catch (Exception ex)
-            {
-            System.Diagnostics.Debug.WriteLine($"Error toggling window visibility: {ex}");
-     }
-  }
+        {
+            if (AppWindow.IsVisible && !UIFunctionsClass.IsWindowMinimized(this))
+                MinimizeOrHide();
+            else
+                ShowLauncher();
+        }
     }
 }

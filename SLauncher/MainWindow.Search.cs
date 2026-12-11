@@ -102,11 +102,7 @@ sender.Text = args.SelectedItem.ToString();
      // Clear search box
         sender.Text = "";
         
-            // Hide window if MinimizeToTray is enabled
-           if (UserSettingsClass.MinimizeToTray)
-   {
-  this.AppWindow.Hide();
-           }
+            MinimizeAfterItemLaunch();
       
          return;
         }
@@ -167,11 +163,7 @@ if (char.IsLetter(query[0]) && query[1] == ':')
       // Clear search box
     sender.Text = "";
        
-  // Hide window if MinimizeToTray is enabled
-       if (UserSettingsClass.MinimizeToTray)
-  {
-    this.AppWindow.Hide();
-            }
+            MinimizeAfterItemLaunch();
 
         return;
 }
@@ -191,11 +183,7 @@ if (char.IsLetter(query[0]) && query[1] == ':')
      // Clear search box
         sender.Text = "";
     
-            // Hide window if MinimizeToTray is enabled
-      if (UserSettingsClass.MinimizeToTray)
-    {
-         this.AppWindow.Hide();
-  }
+            MinimizeAfterItemLaunch();
      
      return;
   }
@@ -259,12 +247,6 @@ if (char.IsLetter(query[0]) && query[1] == ':')
     if (gridViewTile.DisplayText.ToLower() == chosenSuggestion.ToLower())
        {
         await gridViewTile.StartAssociatedProcess();
-          
-   // Hide window if MinimizeToTray is enabled
-       if (UserSettingsClass.MinimizeToTray)
-        {
-     this.AppWindow.Hide();
-        }
       
       break;
      }

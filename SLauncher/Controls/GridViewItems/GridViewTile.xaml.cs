@@ -395,7 +395,7 @@ namespace SLauncher.Controls.GridViewItems
         /// </summary>
         public async Task StartAssociatedProcess(bool runAsAdmin = false)
         {
-            // Try to start the executing path
+            bool launched = false;
             try
             {
                 ProcessStartInfo processStartInfo = new ProcessStartInfo { FileName = ExecutingPath, UseShellExecute = true, Arguments = ExecutingArguments };
@@ -404,6 +404,7 @@ namespace SLauncher.Controls.GridViewItems
                     processStartInfo.Verb = "runas";
                 }
                 Process.Start(processStartInfo);
+                launched = true;
             }
             catch
             {
@@ -424,6 +425,9 @@ namespace SLauncher.Controls.GridViewItems
             {
                 parentGridView.SelectedItem = null;
             }
+
+            if (launched)
+                App.MainWindow.MinimizeAfterItemLaunch();
         }
 
         // Event handlers
@@ -440,15 +444,6 @@ namespace SLauncher.Controls.GridViewItems
         private async void GridViewTileControl_Tapped(object sender, TappedRoutedEventArgs e)
         {
             await StartAssociatedProcess();
-   
-            // Hide main window to tray if MinimizeToTray is enabled
-            if (UserSettingsClass.MinimizeToTray)
-         {
-            App.MainWindow.DispatcherQueue.TryEnqueue(() =>
-   {
-  App.MainWindow.AppWindow.Hide();
-    });
-       }
         }
 
         private void GridViewTileControl_RightTapped(object sender, RightTappedRoutedEventArgs e)
@@ -498,30 +493,12 @@ MenuEditOption.Text = LocalizationManager.GetString("ContextMenu_EditItem");
         {
             // Start the process
             await StartAssociatedProcess();
-            
-     // Hide main window to tray if MinimizeToTray is enabled
-    if (UserSettingsClass.MinimizeToTray)
-   {
- App.MainWindow.DispatcherQueue.TryEnqueue(() =>
-       {
-App.MainWindow.AppWindow.Hide();
-  });
-   }
         }
 
         private async void MenuAdminOption_Click(object sender, RoutedEventArgs e)
         {
             // Start the process as admin
             await StartAssociatedProcess(true);
-          
- // Hide main window to tray if MinimizeToTray is enabled
-     if (UserSettingsClass.MinimizeToTray)
-     {
-      App.MainWindow.DispatcherQueue.TryEnqueue(() =>
-{
-       App.MainWindow.AppWindow.Hide();
-    });
-            }
   }
 
         private async void MenuOpenLocOption_Click(object sender, RoutedEventArgs e)

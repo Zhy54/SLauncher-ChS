@@ -205,6 +205,18 @@
   <data name="SettingsGridAlignmentDescription" xml:space="preserve">
     <value>항목이 표시되는 그리드의 정렬 방식을 선택합니다.</value>
   </data>
+  <data name="SettingsKeepOpenOnLaunchHeader" xml:space="preserve">
+    <value>항목 실행 후 창 유지</value>
+  </data>
+  <data name="SettingsKeepOpenOnLaunchDescription" xml:space="preserve">
+    <value>앱, 파일, 폴더 또는 웹사이트를 연 후에도 SLauncher 창을 열어 둡니다.</value>
+  </data>
+  <data name="SettingsKeepInTaskbarHeader" xml:space="preserve">
+    <value>작업 표시줄에 항상 표시</value>
+  </data>
+  <data name="SettingsKeepInTaskbarDescription" xml:space="preserve">
+    <value>창을 닫거나 숨기면 Windows 작업 표시줄로 최소화합니다. 종료하려면 시스템 트레이 메뉴에서 종료를 선택하세요.</value>
+  </data>
   <data name="SettingsStartWithWindowsHeader" xml:space="preserve">
     <value>Windows 시작 시 실행</value>
   </data>

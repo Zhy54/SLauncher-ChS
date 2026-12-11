@@ -9,6 +9,18 @@ namespace SLauncher
 /// </summary>
     public sealed partial class SettingsWindow
     {
+        private void KeepOpenOnLaunchToggleSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            UserSettingsClass.MinimizeOnItemLaunch = !KeepOpenOnLaunchToggleSwitch.IsOn;
+            UserSettingsClass.WriteSettingsFile();
+        }
+
+        private void KeepInTaskbarToggleSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            UserSettingsClass.KeepInTaskbar = KeepInTaskbarToggleSwitch.IsOn;
+            UserSettingsClass.WriteSettingsFile();
+        }
+
    /// <summary>
         /// Handle fullscreen toggle switch
    /// </summary>

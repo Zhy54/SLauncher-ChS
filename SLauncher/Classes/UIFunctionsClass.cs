@@ -104,7 +104,21 @@ namespace SLauncher.Classes
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool IsIconic(IntPtr hWnd);
+
+        private const int SW_MINIMIZE = 6;
         private const int SW_RESTORE = 9;
+
+        public static bool IsWindowMinimized(Window window)
+        {
+            return IsIconic(WinRT.Interop.WindowNative.GetWindowHandle(window));
+        }
+
+        public static void MinimizeWindow(Window window)
+        {
+            ShowWindow(WinRT.Interop.WindowNative.GetWindowHandle(window), SW_MINIMIZE);
+        }
 
         public static void BringWindowToFront(Window window)
         {

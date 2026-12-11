@@ -92,6 +92,32 @@
                     </ComboBox>
                 </wct:SettingsCard>
 
+                <wct:SettingsCard x:Name="KeepOpenOnLaunchSettingsCard"
+                    Margin="0,5,0,0"
+                    Description="Keep the SLauncher window open after starting an app or opening a file, folder, or website."
+                    Header="Keep window open after launching an item">
+                    <wct:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE944;" />
+                    </wct:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="KeepOpenOnLaunchToggleSwitch"
+                        AutomationProperties.Name="Keep window open after launching an item"
+                        OffContent="No"
+                        OnContent="Yes" />
+                </wct:SettingsCard>
+
+                <wct:SettingsCard x:Name="KeepInTaskbarSettingsCard"
+                    Margin="0,5,0,0"
+                    Description="Closing or hiding the window minimizes it to the Windows taskbar. To quit, choose Exit from the tray icon."
+                    Header="Keep SLauncher in the taskbar">
+                    <wct:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE7C4;" />
+                    </wct:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="KeepInTaskbarToggleSwitch"
+                        AutomationProperties.Name="Keep SLauncher in the taskbar"
+                        OffContent="No"
+                        OnContent="Yes" />
+                </wct:SettingsCard>
+
                 <!--  Start with Windows (within Settings section) -->
   <wct:SettingsCard x:Name="StartupSettingsCard"
  Margin="0,5,0,0"

@@ -33,6 +33,8 @@ namespace SLauncher.Classes
         public string globalHotkey { get; set; } = "Ctrl+Space";
 
         // Window settings
+        public bool? minimizeOnItemLaunch { get; set; }
+        public bool keepInTaskbar { get; set; }
         public bool alwaysOnTop { get; set; } = false;
         
         // Localization settings
@@ -106,6 +108,9 @@ namespace SLauncher.Classes
         /// Variable which stores whether to minimize to tray instead of closing
         /// </summary>
         public static bool MinimizeToTray = true;
+
+        public static bool MinimizeOnItemLaunch = true;
+        public static bool KeepInTaskbar = false;
 
         /// <summary>
         /// Variable which stores whether to start with Windows
@@ -454,6 +459,8 @@ namespace SLauncher.Classes
                 useFullscreen = UseFullscreen,
       gridPosition = GridPosition,
                 minimizeToTray = MinimizeToTray,
+                minimizeOnItemLaunch = MinimizeOnItemLaunch,
+                keepInTaskbar = KeepInTaskbar,
    startWithWindows = StartWithWindows,
            globalHotkey = GlobalHotkey,
          alwaysOnTop = AlwaysOnTop,
@@ -483,6 +490,8 @@ namespace SLauncher.Classes
       UseFullscreen = userSettingsJson.useFullscreen;
  GridPosition = userSettingsJson.gridPosition;
   MinimizeToTray = userSettingsJson.minimizeToTray;
+                MinimizeOnItemLaunch = userSettingsJson.minimizeOnItemLaunch ?? userSettingsJson.minimizeToTray;
+                KeepInTaskbar = userSettingsJson.keepInTaskbar;
   StartWithWindows = userSettingsJson.startWithWindows;
    GlobalHotkey = userSettingsJson.globalHotkey;
        AlwaysOnTop = userSettingsJson.alwaysOnTop;
