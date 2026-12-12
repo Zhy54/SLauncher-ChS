@@ -1,5 +1,7 @@
 # SLauncher
 
+> 중국어 간체와 새 영어 문구 작성에 AI를 활용했습니다. 일본어와 한국어는 기존 번역을 유지하고 추가 및 수정한 항목에 AI 번역을 사용했습니다. 아직 원어민 전체 검수를 거치지 않았습니다. 네 언어별로 리소스 키 194개와 서식 자리표시자, 파일 필터를 대조했습니다.
+
 <div align="center">
 
 <img src=".github/images/icon.png" alt="SLauncher 로고" width="128" height="128">

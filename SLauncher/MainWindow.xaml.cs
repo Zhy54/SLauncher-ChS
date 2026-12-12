@@ -148,16 +148,15 @@ namespace SLauncher
 
        // Set placeholder titlebar for now, before WASDK 1.6
             this.ExtendsContentIntoTitleBar = true;
-this.SetTitleBar(AppTitleBar);
+            this.SetTitleBar(AppTitleBar);
+            Container.XamlRoot.Changed += Root_Changed;
+            UpdateCaptionLayout();
 
      // Set Window icon
             UIFunctionsClass.SetWindowIcon(this);
 
   // Set Window Background
       UIFunctionsClass.SetWindowBackground(this, ContainerFallbackBackgroundBrush);
-
-            // Always set window to be on top
- this.IsAlwaysOnTop = true;
 
         // Create icon scale slider dynamically to avoid XAML compiler bug
   CreateIconScaleSlider();
@@ -183,12 +182,6 @@ this.SetTitleBar(AppTitleBar);
        // Create settings directories
    UserSettingsClass.CreateSettingsDirectories();
    
-   // Sync startup registration with settings
-            if (UserSettingsClass.StartWithWindows)
-     {
-      StartupManager.RegisterStartup();
-     }
-
             // Upgrade settings and write new settings file if necessary
     if (UserSettingsClass.UpgradeRequired())
       {
@@ -291,6 +284,7 @@ this.SetTitleBar(AppTitleBar);
         // The last event handler - save items when the window is closed
         private void WindowEx_Closed(object sender, WindowEventArgs args)
         {
+            if (Container.XamlRoot != null) Container.XamlRoot.Changed -= Root_Changed;
             System.Diagnostics.Debug.WriteLine("===========================================");
    System.Diagnostics.Debug.WriteLine("DEBUG: WindowEx_Closed - Starting save process");
             System.Diagnostics.Debug.WriteLine($"Current time: {System.DateTime.Now}");

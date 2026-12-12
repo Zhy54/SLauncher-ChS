@@ -96,9 +96,6 @@
   <data name="LoadingWarning" xml:space="preserve">
     <value>SLauncher를 닫지 마세요.</value>
   </data>
-  <data name="DragDropMessage" xml:space="preserve">
-    <value>여기에 항목을 드래그하세요</value>
-  </data>
   
   <!-- Tab Context Menu -->
   <data name="TabRename" xml:space="preserve">
@@ -132,10 +129,10 @@
     <value>마지막 탭은 삭제할 수 없습니다.</value>
   </data>
   <data name="DefaultTabName" xml:space="preserve">
-    <value>Main</value>
+    <value>홈</value>
   </data>
   <data name="NewTabName" xml:space="preserve">
-    <value>New Tab {0}</value>
+    <value>새 탭 {0}</value>
   </data>
   
   <!-- Tab Colors -->
@@ -209,7 +206,28 @@
     <value>항목 실행 후 창 유지</value>
   </data>
   <data name="SettingsKeepOpenOnLaunchDescription" xml:space="preserve">
-    <value>앱, 파일, 폴더 또는 웹사이트를 연 후에도 SLauncher 창을 열어 둡니다.</value>
+    <value>앱, 파일, 폴더 또는 웹사이트를 연 후에도 SLauncher 창을 열어 둡니다. 항목을 마우스 가운데 버튼으로 클릭하면 이번에만 반대로 동작합니다.</value>
+  </data>
+  <data name="TooltipPinWindow" xml:space="preserve">
+    <value>창을 항상 위에 표시</value>
+  </data>
+  <data name="TooltipUnpinWindow" xml:space="preserve">
+    <value>항상 위에 표시 해제</value>
+  </data>
+  <data name="SettingsAlwaysOnTopHeader" xml:space="preserve">
+    <value>메인 창을 항상 위에 표시</value>
+  </data>
+  <data name="SettingsAlwaysOnTopDescription" xml:space="preserve">
+    <value>여러 항목을 연속으로 실행할 수 있도록 SLauncher를 다른 창 위에 표시합니다.</value>
+  </data>
+  <data name="ContextMenu_OpenKeep" xml:space="preserve">
+    <value>열고 SLauncher 창 유지</value>
+  </data>
+  <data name="ContextMenu_OpenMinimize" xml:space="preserve">
+    <value>열고 SLauncher 최소화</value>
+  </data>
+  <data name="ContextMenu_OpenHide" xml:space="preserve">
+    <value>열고 SLauncher를 트레이로 숨기기</value>
   </data>
   <data name="SettingsKeepInTaskbarHeader" xml:space="preserve">
     <value>작업 표시줄에 항상 표시</value>
@@ -231,9 +249,6 @@
   </data>
 <data name="SettingsLanguageHeader" xml:space="preserve">
     <value>언어</value>
-  </data>
-  <data name="SettingsLanguageDescription" xml:space="preserve">
-    <value>원하는 언어를 선택하세요. 적용하려면 재시작이 필요합니다.</value>
   </data>
   <data name="HotkeyTooltip" xml:space="preserve">
     <value>클릭하여 단축키 변경</value>
@@ -521,4 +536,151 @@
 <data name="EditItem_SaveButton" xml:space="preserve">
   <value>저장하고 종료</value>
 </data>
+  <data name="EditItem_Description" xml:space="preserve">
+    <value>설명:</value>
+  </data>
+  <data name="EditItem_DescriptionHint" xml:space="preserve">
+    <value>마우스를 올리면 표시합니다. 비워 두면 링크를 표시합니다.</value>
+  </data>
+  <data name="TileWidth" xml:space="preserve">
+    <value>타일 너비 (1×)</value>
+  </data>
+  <data name="LabelFont" xml:space="preserve">
+    <value>항목 이름 글꼴</value>
+  </data>
+  <data name="LabelSize" xml:space="preserve">
+    <value>항목 이름 글자 크기</value>
+  </data>
+  <data name="DefaultLabelFont" xml:space="preserve">
+    <value>시스템 기본값</value>
+  </data>
+  <data name="AddFileDialog_SelectLabel" xml:space="preserve">
+    <value>추가할 파일 선택:</value>
+  </data>
+  <data name="AddFileDialog_OpenButton" xml:space="preserve">
+    <value>파일 열기</value>
+  </data>
+  <data name="AddFileDialog_ListHelp" xml:space="preserve">
+    <value>선택한 파일이 아래 목록에 표시됩니다. 추가한 후 순서를 바꿀 수 있습니다.</value>
+  </data>
+  <data name="AddFileDialog_EmptyList" xml:space="preserve">
+    <value>선택한 파일이 없습니다</value>
+  </data>
+  <data name="AddFolderDialog_SelectLabel" xml:space="preserve">
+    <value>추가할 폴더 선택:</value>
+  </data>
+  <data name="AddFolderDialog_OpenButton" xml:space="preserve">
+    <value>폴더 열기</value>
+  </data>
+  <data name="AddFolderDialog_ListHelp" xml:space="preserve">
+    <value>선택한 폴더가 아래 목록에 표시됩니다. 추가한 후 순서를 바꿀 수 있습니다.</value>
+  </data>
+  <data name="AddFolderDialog_EmptyList" xml:space="preserve">
+    <value>선택한 폴더가 없습니다</value>
+  </data>
+  <data name="AddWebsiteDialog_UrlLabel" xml:space="preserve">
+    <value>아래에 웹사이트 URL을 입력하세요:</value>
+  </data>
+  <data name="AddItemsDialog_RemoveTooltip" xml:space="preserve">
+    <value>SLauncher에서 제거</value>
+  </data>
+  <data name="LaunchArgumentsOptionalPlaceholder" xml:space="preserve">
+    <value>실행 인수(선택 사항)</value>
+  </data>
+  <data name="EditItem_PathOrUrlPlaceholder" xml:space="preserve">
+    <value>경로 또는 URL</value>
+  </data>
+  <data name="Group_CreateIndicator" xml:space="preserve">
+    <value>새 그룹 만들기</value>
+  </data>
+  <data name="Group_AddItemIndicator" xml:space="preserve">
+    <value>그룹에 항목 추가</value>
+  </data>
+  <data name="Group_NameLabel" xml:space="preserve">
+    <value>그룹 이름:</value>
+  </data>
+  <data name="Group_RemoveFromSLauncher" xml:space="preserve">
+    <value>SLauncher에서 그룹 제거</value>
+  </data>
+  <data name="LinkedFolder_UnlinkParent" xml:space="preserve">
+    <value>SLauncher에서 상위 폴더 연결 해제</value>
+  </data>
+  <data name="AddItemsError_Title" xml:space="preserve">
+    <value>항목 추가 오류</value>
+  </data>
+  <data name="AddItemsError_Message" xml:space="preserve">
+    <value>다음 항목을 SLauncher에 불러올 수 없습니다. 파일이나 폴더가 이동되었거나 삭제되었을 수 있습니다. 위치를 확인한 후 다시 추가하세요.</value>
+  </data>
+  <data name="DragDrop_AddToSLauncher" xml:space="preserve">
+    <value>SLauncher에 추가</value>
+  </data>
+  <data name="Group_DefaultName" xml:space="preserve">
+    <value>새 그룹</value>
+  </data>
+  <data name="IconScale_Tooltip" xml:space="preserve">
+    <value>아이콘 배율</value>
+  </data>
+  <data name="IconScale_AdjustTooltip" xml:space="preserve">
+    <value>아이콘 배율 조정</value>
+  </data>
+  <data name="IconScale_CurrentTooltip" xml:space="preserve">
+    <value>현재 배율</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>오류</value>
+  </data>
+  <data name="PathNotFound" xml:space="preserve">
+    <value>경로를 찾을 수 없습니다</value>
+  </data>
+  <data name="Search_OpenUrlError" xml:space="preserve">
+    <value>URL을 열 수 없습니다:\n{query}\n\n오류: {ex.Message}</value>
+  </data>
+  <data name="Search_OpenPathError" xml:space="preserve">
+    <value>열 수 없습니다:\n{query}\n\n오류: {ex.Message}</value>
+  </data>
+  <data name="Search_PathNotFoundMessage" xml:space="preserve">
+    <value>지정한 경로가 없습니다:\n{query}\n\n경로를 확인한 후 다시 시도하세요.</value>
+  </data>
+  <data name="Item_RunErrorTitle" xml:space="preserve">
+    <value>항목 실행 오류</value>
+  </data>
+  <data name="Item_RunErrorMessage" xml:space="preserve">
+    <value>관리자 권한으로 실행하려는 경우 해당 항목이 이를 지원하는지 확인하세요. 파일이나 폴더가 이동 또는 삭제되지 않았는지도 확인하세요.</value>
+  </data>
+  <data name="Item_OpenLocationErrorTitle" xml:space="preserve">
+    <value>위치를 열 수 없습니다</value>
+  </data>
+  <data name="Item_OpenLocationErrorMessage" xml:space="preserve">
+    <value>디스크에서 해당 위치를 열 수 없습니다. 파일이나 폴더가 이동 또는 삭제되지 않았는지 확인하거나 잠시 후 다시 시도하세요.</value>
+  </data>
+  <data name="EditIcon_FileFilter" xml:space="preserve">
+    <value>이미지 파일|*.jpg;*.jpeg;*.png;*.tif;*.tiff;*.bmp;*.ico</value>
+  </data>
+  <data name="Backup_ExportFileFilter" xml:space="preserve">
+    <value>SLauncher 설정 (*.slauncherbackup)|*.slauncherbackup</value>
+  </data>
+  <data name="Backup_ImportFileFilter" xml:space="preserve">
+    <value>SLauncher 설정 (*.slauncherbackup)|*.slauncherbackup|모든 파일 (*.*)|*.*</value>
+  </data>
+  <data name="Backup_InvalidFileMessage" xml:space="preserve">
+    <value>올바른 SLauncher 설정 파일이 아닙니다.</value>
+  </data>
+  <data name="LinkedFolder_MissingSuffix" xml:space="preserve">
+    <value> (연결된 폴더)</value>
+  </data>
+  <data name="Legacy_DefaultTabName" xml:space="preserve">
+    <value>새 탭</value>
+  </data>
+  <data name="Legacy_NullTabNameFallback" xml:space="preserve">
+    <value>탭 {tabIndex + 1}</value>
+  </data>
+  <data name="AddFileDialog_Title" xml:space="preserve">
+    <value>파일 추가</value>
+  </data>
+  <data name="AddFolderDialog_Title" xml:space="preserve">
+    <value>폴더 추가</value>
+  </data>
+  <data name="AddWebsiteDialog_Confirm" xml:space="preserve">
+    <value>웹사이트 추가</value>
+  </data>
 </root>

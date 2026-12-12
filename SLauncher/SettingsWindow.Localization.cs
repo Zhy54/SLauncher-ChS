@@ -24,6 +24,11 @@ namespace SLauncher
             FullscreenSettingsCard.Description = LocalizationManager.GetString("SettingsFullscreenDescription");
             GridAlignmentSettingsCard.Header = LocalizationManager.GetString("SettingsGridAlignmentHeader");
             GridAlignmentSettingsCard.Description = LocalizationManager.GetString("SettingsGridAlignmentDescription");
+            TileWidthCard.Header = LocalizationManager.GetString("TileWidth");
+            LabelFontCard.Header = LocalizationManager.GetString("LabelFont");
+            LabelSizeCard.Header = LocalizationManager.GetString("LabelSize");
+            if (LabelFontBox.Items.Count > 0)
+                ((ComboBoxItem)LabelFontBox.Items[0]).Content = LocalizationManager.GetString("DefaultLabelFont");
             KeepOpenOnLaunchSettingsCard.Header = LocalizationManager.GetString("SettingsKeepOpenOnLaunchHeader");
             KeepOpenOnLaunchSettingsCard.Description = LocalizationManager.GetString("SettingsKeepOpenOnLaunchDescription");
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(KeepOpenOnLaunchToggleSwitch, (string)KeepOpenOnLaunchSettingsCard.Header);
@@ -34,6 +39,11 @@ namespace SLauncher
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(KeepInTaskbarToggleSwitch, (string)KeepInTaskbarSettingsCard.Header);
             KeepInTaskbarToggleSwitch.OnContent = LocalizationManager.GetString("ToggleSwitchOn");
             KeepInTaskbarToggleSwitch.OffContent = LocalizationManager.GetString("ToggleSwitchOff");
+            AlwaysOnTopSettingsCard.Header = LocalizationManager.GetString("SettingsAlwaysOnTopHeader");
+            AlwaysOnTopSettingsCard.Description = LocalizationManager.GetString("SettingsAlwaysOnTopDescription");
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(AlwaysOnTopToggleSwitch, (string)AlwaysOnTopSettingsCard.Header);
+            AlwaysOnTopToggleSwitch.OnContent = LocalizationManager.GetString("ToggleSwitchOn");
+            AlwaysOnTopToggleSwitch.OffContent = LocalizationManager.GetString("ToggleSwitchOff");
             StartupSettingsCard.Header = LocalizationManager.GetString("SettingsStartWithWindowsHeader");
             StartupSettingsCard.Description = LocalizationManager.GetString("SettingsStartWithWindowsDescription");
             HotkeySettingsCard.Header = LocalizationManager.GetString("SettingsGlobalHotkeyHeader");

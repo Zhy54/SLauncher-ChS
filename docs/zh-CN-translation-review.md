@@ -9,7 +9,7 @@
 
 | 项目 | 证据与建议 |
 | --- | --- |
-| `DefaultTabName` | 英文 `Main` 是默认标签名称。初稿的“主页”可能让人联想到网页，建议用“主”；也可选“主标签页”。已有用户名称不应在语言切换时被覆盖。 |
+| `DefaultTabName` | 默认标签 `Main` 译为“主页”。旧版简体中文首个标签名为“主”时，在加载时更新一次。切换语言时保留自定义名称。 |
 | `NewTabName` | `New Tab {0}` 是新标签的名称，而非创建按钮；建议“新标签页 {0}”。 |
 | `SettingsLanguageDescription` | 英文资源称需要重启；日文、韩文各有两个同名键，后一个不含此句并覆盖前一个。设置窗口的语言切换代码会立即调用 `ChangeLanguage`。当前中文暂保留英文的重启提示，待实机核验后再讨论统一文案。 |
 | `SettingsRestartRequired` | 资源同样称语言更改需要重启；静态检索未发现直接引用，不能排除动态使用。暂保留原意，待代码和实机复核。 |
@@ -63,7 +63,7 @@
 | `TabDeleteWithItemsMessage` | This tab contains {0} items.\nDeleting the tab will also delete all items.\n\nAre you sure? | 此标签页包含 {0} 个项目。\n删除标签页也会移除其中的所有项目。\n\n确定要继续吗？ | このタブには{0}個のアイテムがあります。\nタブを削除すると、すべてのアイテムも削除されます。\n\n本当に削除しますか？ | 이 탭에는 {0}개의 항목이 있습니다.\n탭을 삭제하면 모든 항목도 함께 삭제됩니다.\n\n계속 삭제하시겠습니까? |
 | `TabCannotDeleteTitle` | Cannot Delete | 无法删除 | 削除できません | 삭제 불가 |
 | `TabCannotDeleteMessage` | The last tab cannot be deleted. | 不能删除最后一个标签页。 | 最後のタブは削除できません。 | 마지막 탭은 삭제할 수 없습니다. |
-| `DefaultTabName` | Main | 主 | Main | Main |
+| `DefaultTabName` | Main | 主页 | Main | Main |
 | `NewTabName` | New Tab {0} | 新标签页 {0} | New Tab {0} | New Tab {0} |
 | `ColorDefault` | Default | 默认 | 既定 | 기본 |
 | `ColorRed` | Red | 红色 | 赤 | 빨강 |

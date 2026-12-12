@@ -24,12 +24,15 @@ namespace SLauncher.Classes
         // Intialise this class with default values, in case some values dont exist in userSettings.json
         public string headerText { get; set; } = "My files, folders, and websites";
         public double gridScale { get; set; } = 1.0f;
+        public double tileWidth { get; set; } = 120;
+        public double labelSize { get; set; } = 12;
+        public string labelFont { get; set; } = "";
         public bool useFullscreen { get; set; } = false;
         public string gridPosition { get; set; } = "Left";
         
         // System tray settings
         public bool minimizeToTray { get; set; } = true;
-        public bool startWithWindows { get; set; } = true;
+        public bool startWithWindows { get; set; } = false;
         public string globalHotkey { get; set; } = "Ctrl+Space";
 
         // Window settings
@@ -48,6 +51,7 @@ namespace SLauncher.Classes
     {
       public string executingPath { get; set; } = "";
    public string executingArguments { get; set; } = "";
+        public string description { get; set; } = "";
      public string displayText { get; set; } = "";
   public string link { get; set; } = "";  // NEW: Actual link (path/URL)
      public string customImagePath { get; set; } = "";
@@ -91,6 +95,10 @@ namespace SLauncher.Classes
         /// Variable which stores how large the controls are rendered in the GridView in MainWindow.xaml
         ///</summary>
         public static double GridScale = 1.0f;
+        public static double TileWidth = 120;
+        public static double LabelSize = 12;
+        public static string LabelFont = "";
+        public static double ScaledTileWidth => TileWidth * Math.Sqrt(GridScale);
 
         /// <summary>
         /// Variable which stores whether SLauncher should be in fullscreen
@@ -115,7 +123,7 @@ namespace SLauncher.Classes
         /// <summary>
         /// Variable which stores whether to start with Windows
         /// </summary>
-        public static bool StartWithWindows = true;
+        public static bool StartWithWindows = false;
 
         /// <summary>
         /// Variable which stores the global hotkey combination
@@ -456,6 +464,9 @@ namespace SLauncher.Classes
             {
  headerText = HeaderText,
             gridScale = GridScale,
+            tileWidth = TileWidth,
+            labelSize = LabelSize,
+            labelFont = LabelFont,
                 useFullscreen = UseFullscreen,
       gridPosition = GridPosition,
                 minimizeToTray = MinimizeToTray,
@@ -487,6 +498,9 @@ namespace SLauncher.Classes
             // Assign variables
     HeaderText = userSettingsJson.headerText;
      GridScale = userSettingsJson.gridScale;
+            TileWidth = Math.Clamp(userSettingsJson.tileWidth, 80, 240);
+            LabelSize = Math.Clamp(userSettingsJson.labelSize, 10, 24);
+            LabelFont = userSettingsJson.labelFont ?? "";
       UseFullscreen = userSettingsJson.useFullscreen;
  GridPosition = userSettingsJson.gridPosition;
   MinimizeToTray = userSettingsJson.minimizeToTray;
@@ -611,6 +625,7 @@ namespace SLauncher.Classes
      {
           executingPath = gridViewTile.ExecutingPath,
           executingArguments = gridViewTile.ExecutingArguments,
+          description = gridViewTile.Description,
   displayText = gridViewTile.DisplayText,
      link = gridViewTile.Link ?? "", // NEW: Save Link property
      customImagePath = gridViewTile.CustomImagePath,
@@ -771,7 +786,8 @@ System.Diagnostics.Debug.WriteLine($"  Saved group {globalFilename}: {gridViewTi
      System.Diagnostics.Debug.WriteLine("DEBUG SaveTabsWithItemList START");
         var tabsData = new TabsData
   {
-   SelectedTabIndex = selectedTabIndex
+            SelectedTabIndex = selectedTabIndex,
+            TabNamesVersion = 1
          };
 
     System.Diagnostics.Debug.WriteLine($"Total items for indexing: {allItems.Count}");
@@ -927,6 +943,7 @@ string cleanIndexStr = indexStr.TrimEnd('/');
  GridViewTile gridViewTile = new GridViewTile();
        gridViewTile.ExecutingPath = gridViewTileJson.executingPath;
      gridViewTile.ExecutingArguments = gridViewTileJson.executingArguments;
+            gridViewTile.Description = gridViewTileJson.description;
      gridViewTile.DisplayText = gridViewTileJson.displayText;
             gridViewTile.Link = gridViewTileJson.link ?? "";  // NEW: Load Link property
             gridViewTile.IsLinkedFolder = gridViewTileJson.isLinkedFolder;

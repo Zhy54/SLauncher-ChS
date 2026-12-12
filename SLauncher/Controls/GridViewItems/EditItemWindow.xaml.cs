@@ -62,6 +62,8 @@ namespace SLauncher.Controls.GridViewItems
             CloseBtn.Content = LocalizationManager.GetString("EditItem_CloseButton");
             SaveBtn.Content = LocalizationManager.GetString("EditItem_SaveButton");
 
+            DescriptionLabel.Text = LocalizationManager.GetString("EditItem_Description");
+            EditDescriptionTextBox.PlaceholderText = LocalizationManager.GetString("EditItem_DescriptionHint");
             EditLinkTextBox.PlaceholderText = LocalizationManager.GetString("EditItem_PathOrUrlPlaceholder");
             EditLaunchArgsTextBox.PlaceholderText = LocalizationManager.GetString("LaunchArgumentsOptionalPlaceholder");
 

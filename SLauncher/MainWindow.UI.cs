@@ -30,6 +30,7 @@ namespace SLauncher
   System.Diagnostics.Debug.WriteLine($"[MainWindow.UI] AppTitle: {appTitle}");
       this.Title = appTitle;
      AppTitleBar.Title = appTitle;
+            UpdatePinButton();
    
    // Set SearchBox placeholder
   string searchPlaceholder = LocalizationManager.GetString("SearchPlaceholder");
@@ -110,32 +111,14 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
         /// </summary>
         private void UpdateUIFromSettings()
         {
-      // Adjust the size of items in ItemsGridView (Update from GridScale)
-      foreach (var gridViewItem in ItemsGridView.Items)
-     {
- if (gridViewItem is GridViewTile)
-       {
-      ((GridViewTile)gridViewItem).Size = UserSettingsClass.GridScale;
-      }
-   else if (gridViewItem is GridViewTileGroup)
-      {
-           GridViewTileGroup gridViewTileGroup = gridViewItem as GridViewTileGroup;
-        gridViewTileGroup.Size = UserSettingsClass.GridScale;
-
-       // Update the size of the items in the GridViewTileGroup as well
-          foreach (GridViewTile gridViewTile in gridViewTileGroup.Items)
-         {
-       gridViewTile.Size = UserSettingsClass.GridScale;
-   }
-           }
-          }
+            RefreshGridItems();
 
          // Set windowing mode to fullscreen if applicable (Update from UseFullscreen)
             if (UserSettingsClass.UseFullscreen == true)
             {
        // Hide custom titlebar
       this.ExtendsContentIntoTitleBar = false;
-           AppTitleBar.Visibility = Visibility.Collapsed;
+           TitleBarRow.Visibility = Visibility.Collapsed;
 
  // Adjust controls
        CloseButton.Visibility = Visibility.Visible;
@@ -148,7 +131,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
   {
         // Set custom titlebar
               this.ExtendsContentIntoTitleBar = true;
-           AppTitleBar.Visibility = Visibility.Visible;
+           TitleBarRow.Visibility = Visibility.Visible;
      this.SetTitleBar(AppTitleBar);
 
   // Adjust controls
@@ -159,8 +142,70 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
    this.AppWindow.SetPresenter(Microsoft.UI.Windowing.AppWindowPresenterKind.Default);
             }
 
+            // Apply after switching presenter, including when leaving fullscreen.
+            UpdateCaptionLayout();
+            ApplyPinState();
+
     // Align the GridView (Update from GridPosition)
             ApplyGridAlignment();
+        }
+
+        private void Root_Changed(XamlRoot sender, XamlRootChangedEventArgs args)
+            => UpdateCaptionLayout();
+
+        private void UpdateCaptionLayout()
+        {
+            if (Container.XamlRoot == null || TitleBarRow.Visibility != Visibility.Visible) return;
+            var bar = AppWindow.TitleBar;
+            double scale = Container.XamlRoot.RasterizationScale;
+            CaptionInset.Width = new GridLength(Math.Ceiling(bar.RightInset / scale));
+            if (bar.Height > 0) PinButton.Height = Math.Min(AppTitleBar.Height, bar.Height / scale);
+        }
+
+        private void PinButton_Click(object sender, RoutedEventArgs e)
+        {
+            UserSettingsClass.AlwaysOnTop = PinButton.IsChecked == true;
+            ApplyPinState();
+            UserSettingsClass.WriteSettingsFile();
+        }
+
+        private void ApplyPinState()
+        {
+            UIFunctionsClass.SetTopmost(this, UserSettingsClass.AlwaysOnTop);
+            UpdatePinButton();
+        }
+
+        private void UpdatePinButton()
+        {
+            bool pinned = UserSettingsClass.AlwaysOnTop;
+            PinButton.IsChecked = pinned;
+            PinHead.Fill = pinned
+                ? new Microsoft.UI.Xaml.Media.SolidColorBrush(Windows.UI.Color.FromArgb(255, 145, 145, 145))
+                : null;
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PinButton,
+                LocalizationManager.GetString("SettingsAlwaysOnTopHeader"));
+            ToolTipService.SetToolTip(PinButton, LocalizationManager.GetString(
+                pinned ? "TooltipUnpinWindow" : "TooltipPinWindow"));
+        }
+
+        private static void RefreshItem(object item)
+        {
+            if (item is GridViewTile tile)
+            {
+                if (tile.Size == UserSettingsClass.GridScale) tile.RefreshAppearance();
+                else tile.Size = UserSettingsClass.GridScale;
+            }
+            else if (item is GridViewTileGroup group)
+            {
+                if (group.Size == UserSettingsClass.GridScale) group.RefreshAppearance();
+                else group.Size = UserSettingsClass.GridScale;
+                foreach (var child in group.Items) RefreshItem(child);
+            }
+        }
+
+        internal void RefreshGridItems()
+        {
+            foreach (var item in ItemsGridView.Items) RefreshItem(item);
         }
 
         private ItemsWrapGrid _fixedColumnsPanel;
@@ -203,6 +248,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
         {
             if (UserSettingsClass.GridPosition == "FixedColumns" && _fixedColumnsPanel != null)
                 SizeFixedColumns(_fixedColumnsPanel);
+            else if (UserSettingsClass.GridPosition == "Center") AlignGridViewCenter();
         }
 
         private void SizeFixedColumns(ItemsWrapGrid panel)
@@ -213,7 +259,7 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             // The tile container has a trailing 4-DIP margin. Center the visible tiles.
             const double gap = 4;
             const double sideMargin = 20;
-            double cell = Math.Ceiling(105 * Math.Sqrt(UserSettingsClass.GridScale) + gap);
+            double cell = Math.Ceiling(UserSettingsClass.ScaledTileWidth + gap);
             int columns = Math.Max(1, (int)Math.Floor((width - 2 * sideMargin + gap) / cell));
             // Avoid rounding both the grid margin and the tile alignment upward.
             double rasterScale = GridViewBackground.XamlRoot?.RasterizationScale ?? 1;
@@ -245,7 +291,9 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
             // Fix the width of the ItemsGridView to perfectly match the row of GridViewTiles/GridViewTileGroups
             // Since the ItemsGridView has HorizontalAlignment = Center, this will thus center the ItemsGridView
   // +4 is because by default, a GridViewItem has a right margin of 4
-            ItemsGridView.Width = Math.Floor(ControlsGrid.Width / (105 * Math.Sqrt(UserSettingsClass.GridScale) + 4)) * ((105 * Math.Sqrt(UserSettingsClass.GridScale) + 4));
+            double cell = Math.Ceiling(UserSettingsClass.ScaledTileWidth + 4);
+            double available = Math.Max(0, GridViewBackground.ActualWidth - 40);
+            ItemsGridView.Width = available < cell ? double.NaN : Math.Floor(available / cell) * cell;
 
        // Adjust scrollbar margins as well
             ScrollViewerExtensions.SetVerticalScrollBarMargin(ItemsGridView, new Thickness(0, 0, -20, 0));
@@ -326,26 +374,8 @@ Microsoft.UI.Xaml.Controls.ToolTipService.SetToolTip(SettingsButton, Localizatio
         UserSettingsClass.GridScale = scale;
             UserSettingsClass.WriteSettingsFile();
     
-     // Update all item sizes in real-time
-       foreach (var gridViewItem in ItemsGridView.Items)
-     {
-     if (gridViewItem is GridViewTile)
-     {
-         ((GridViewTile)gridViewItem).Size = scale;
-   }
-          else if (gridViewItem is GridViewTileGroup)
-         {
-     GridViewTileGroup gridViewTileGroup = gridViewItem as GridViewTileGroup;
-             gridViewTileGroup.Size = scale;
+            RefreshGridItems();
 
- // Update the size of the items in the GridViewTileGroup as well
-           foreach (GridViewTile gridViewTile in gridViewTileGroup.Items)
- {
-               gridViewTile.Size = scale;
-  }
-         }
-            }
-   
           // Re-align the GridView
             ApplyGridAlignment();
         }

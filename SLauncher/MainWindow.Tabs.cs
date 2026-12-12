@@ -482,6 +482,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
     {
   if (item is GridViewTile tile)
      {
+   RefreshItem(tile);
    // Tiles persist across tab switches (they live in tab.Tag), so unsubscribe first to
    // avoid stacking duplicate handlers each time this tab is reloaded - otherwise dropping
    // one tile onto another after switching tabs a few times fires GridViewTile_Drop multiple
@@ -496,6 +497,7 @@ System.Diagnostics.Debug.WriteLine("SaveCurrentTabItems called");
         }
           else if (item is GridViewTileGroup group)
           {
+       RefreshItem(group);
        // Same idempotency concern as GridViewTile above
        group.DragEnter -= GridViewTileGroup_DragEnter;
        group.DragLeave -= GridViewTileGroup_DragLeave;
@@ -620,7 +622,8 @@ if (tab.Tag is List<UserControl> tabItems)
      var tab = new Microsoft.UI.Xaml.Controls.TabViewItem();
         
   // Set tab header
-  tab.Header = tabData.Name;
+            tab.Header = tabsData.GetTabName(i, LocalizationManager.GetCurrentLanguage(),
+                LocalizationManager.GetString("DefaultTabName"));
 
    // Don't set icon initially - will be set if tab has a color
 

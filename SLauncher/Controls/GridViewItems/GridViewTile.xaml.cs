@@ -31,6 +31,13 @@ namespace SLauncher.Controls.GridViewItems
             // For some reason, StackPanel needs a background for right tap to work
             TilePanel.Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
 
+            PointerCaptureLost += (_, e) =>
+            {
+                if (_middlePointer != e.Pointer.PointerId) return;
+                _middlePointer = null;
+                UnhighlightControl();
+            };
+
             // Set the unique id to some guid
             this.UniqueId = System.Guid.NewGuid().ToString();
         }
@@ -69,38 +76,19 @@ namespace SLauncher.Controls.GridViewItems
             new PropertyMetadata(default(double), new PropertyChangedCallback(OnSizeChanged)));
 
         private static void OnSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+            => ((GridViewTile)d).RefreshAppearance();
+
+        internal void RefreshAppearance()
         {
-            GridViewTile gridViewTile = d as GridViewTile;
-            double? newScale = e.NewValue as double?;
-            if (newScale != null)
-            {
-                // Calculate new dimensions for the container
-                double newSize = Math.Sqrt(newScale.Value);
-                double newWidth = 105 * newSize;
-                double newHeight = 95 * newSize;
-
-                // Update control dimensions
-                gridViewTile.ControlBorder.Width = newWidth;
-                gridViewTile.ControlBorder.Height = newHeight;
-
-                // Update ONLY image size, not text size
-                // Icon size scales with the scale value
-                gridViewTile.TileImage.Margin = new Thickness(0, newSize * 5, 0, 0);
-                gridViewTile.TileImage.Stretch = Stretch.Uniform;
-                gridViewTile.LinkedFolderImage.Margin = new Thickness(newSize * 10, newSize * 5, newSize * 22.5, 0);
-                gridViewTile.LinkedFolderImage.Stretch = Stretch.Uniform;
-
-                // KEEP font size FIXED at 12 (do not scale with icon size)
-                gridViewTile.TileText.FontSize = 12;
-
-                // Update the DecodePixelWidth of the Image control, for anti-aliased rendering
-                BitmapImage imgSource = gridViewTile.TileImage.Source as BitmapImage;
-                if (imgSource != null)
-                {
-                    imgSource.DecodePixelWidth = (int)gridViewTile.ControlBorder.Width;
-                    gridViewTile.TileImage.Source = imgSource;
-                }
-            }
+            if (Size <= 0) return;
+            double scale = Math.Sqrt(Size);
+            TileAppearance.Apply(ControlBorder, TileText, scale);
+            TileImage.Margin = new Thickness(0, scale * 5, 0, 0);
+            TileImage.Stretch = Stretch.Uniform;
+            LinkedFolderImage.Margin = new Thickness(scale * 10, scale * 5, scale * 22.5, 0);
+            LinkedFolderImage.Stretch = Stretch.Uniform;
+            if (TileImage.Source is BitmapImage image && image.DecodePixelWidth != (int)ControlBorder.Width)
+                image.DecodePixelWidth = (int)ControlBorder.Width;
         }
 
         /// <summary>
@@ -171,11 +159,24 @@ namespace SLauncher.Controls.GridViewItems
             {
                 // Update textblock
                 gridViewTile.TileText.Text = newDisplayText;
-
-                // Update tooltip - show DisplayText and Link
-                string tooltipString = newDisplayText + " - " + (string.IsNullOrEmpty(gridViewTile.Link) ? gridViewTile.ExecutingPath : gridViewTile.Link);
-                ToolTipService.SetToolTip(gridViewTile.TilePanel, tooltipString);
             }
+        }
+
+        private string _description = "";
+        public string Description
+        {
+            get => _description;
+            set
+            {
+                _description = value?.Trim() ?? "";
+                UpdateTooltip();
+            }
+        }
+
+        private void UpdateTooltip()
+        {
+            string target = string.IsNullOrWhiteSpace(Link) ? ExecutingPath : Link;
+            ToolTipService.SetToolTip(TilePanel, _description.Length > 0 ? _description : target);
         }
 
         /// <summary>
@@ -194,18 +195,7 @@ namespace SLauncher.Controls.GridViewItems
             new PropertyMetadata(default(string), new PropertyChangedCallback(OnLinkChanged)));
 
         private static void OnLinkChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            GridViewTile gridViewTile = d as GridViewTile;
-            string newLink = e.NewValue as string;
-
-            if (newLink != null)
-            {
-                // Update tooltip
-                string tooltipString = gridViewTile.DisplayText + " - " + newLink;
-                ToolTipService.SetToolTip(gridViewTile.TilePanel, tooltipString);
-            }
-        }
-
+            => ((GridViewTile)d).UpdateTooltip();
 
         /// <summary>
         /// The item that will be executed when the tile is clicked
@@ -223,18 +213,7 @@ namespace SLauncher.Controls.GridViewItems
             new PropertyMetadata(default(string), new PropertyChangedCallback(OnExecutingPathChanged)));
 
         private static void OnExecutingPathChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-        {
-            GridViewTile gridViewTile = d as GridViewTile;
-            string newExecutingPath = e.NewValue as string;
-
-            if (newExecutingPath != null)
-            {
-                // Update tooltip - show DisplayText and Link (or ExecutingPath if Link is empty)
-                string linkToShow = string.IsNullOrEmpty(gridViewTile.Link) ? newExecutingPath : gridViewTile.Link;
-                string tooltipString = gridViewTile.DisplayText + " - " + linkToShow;
-                ToolTipService.SetToolTip(gridViewTile.TilePanel, tooltipString);
-            }
-        }
+            => ((GridViewTile)d).UpdateTooltip();
 
         /// <summary>
         /// Launch arguments, if necessary
@@ -393,7 +372,7 @@ namespace SLauncher.Controls.GridViewItems
         /// <summary>
         /// Method to start the process associated with this GridViewTile
         /// </summary>
-        public async Task StartAssociatedProcess(bool runAsAdmin = false)
+        public async Task StartAssociatedProcess(bool runAsAdmin = false, bool? minimize = null)
         {
             bool launched = false;
             try
@@ -417,32 +396,58 @@ namespace SLauncher.Controls.GridViewItems
                 await messageDialog.ShowAsync();
             }
 
-            // Unselect this item
-            await Task.Delay(500);
-            UnhighlightControl();
-            GridView parentGridView = this.Parent as GridView;
-            if (parentGridView != null)
-            {
-                parentGridView.SelectedItem = null;
-            }
-
             if (launched)
-                App.MainWindow.MinimizeAfterItemLaunch();
+            {
+                await Task.Delay(500);
+                App.MainWindow.MinimizeAfterItemLaunch(minimize);
+            }
         }
 
         // Event handlers
+        private uint? _middlePointer;
+        private bool _suppressMouseTap;
+        private bool _alternateMinimize;
+
         private void GridViewTileControl_PointerPressed(object sender, PointerRoutedEventArgs e)
         {
-            HighlightControl();
+            var point = e.GetCurrentPoint(this);
+            // WinUI raises Tapped even after a handled middle-button release.
+            // Remember the button until Tapped or the next mouse press, including cancelled clicks.
+            if (e.Pointer.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Mouse)
+                _suppressMouseTap = point.Properties.PointerUpdateKind == Microsoft.UI.Input.PointerUpdateKind.MiddleButtonPressed;
+            if (point.Properties.PointerUpdateKind == Microsoft.UI.Input.PointerUpdateKind.MiddleButtonPressed)
+            {
+                if (CapturePointer(e.Pointer))
+                {
+                    _middlePointer = e.Pointer.PointerId;
+                }
+                e.Handled = true;
+                return;
+            }
         }
 
-        private void GridViewTileControl_PointerReleased(object sender, PointerRoutedEventArgs e)
+        private async void GridViewTileControl_PointerReleased(object sender, PointerRoutedEventArgs e)
         {
             UnhighlightControl();
+            if (_middlePointer != e.Pointer.PointerId) return;
+            _middlePointer = null;
+            e.Handled = true;
+            var point = e.GetCurrentPoint(this);
+            ReleasePointerCapture(e.Pointer);
+            var pos = point.Position;
+            if (point.Properties.PointerUpdateKind == Microsoft.UI.Input.PointerUpdateKind.MiddleButtonReleased
+                && pos.X >= 0 && pos.X < ActualWidth && pos.Y >= 0 && pos.Y < ActualHeight)
+                await StartAssociatedProcess(minimize: !UserSettingsClass.MinimizeOnItemLaunch);
         }
 
         private async void GridViewTileControl_Tapped(object sender, TappedRoutedEventArgs e)
         {
+            if (_suppressMouseTap && e.PointerDeviceType == Microsoft.UI.Input.PointerDeviceType.Mouse)
+            {
+                _suppressMouseTap = false;
+                e.Handled = true;
+                return;
+            }
             await StartAssociatedProcess();
         }
 
@@ -479,6 +484,11 @@ namespace SLauncher.Controls.GridViewItems
          MenuAdminOption.Visibility = Visibility.Visible;
      }
 
+            _alternateMinimize = !UserSettingsClass.MinimizeOnItemLaunch;
+            MenuAlternateOpenOption.Text = LocalizationManager.GetString(!_alternateMinimize
+                ? "ContextMenu_OpenKeep" : UserSettingsClass.KeepInTaskbar
+                    ? "ContextMenu_OpenMinimize" : "ContextMenu_OpenHide");
+
             // Update common menu items
             MenuAdminOption.Text = LocalizationManager.GetString("ContextMenu_RunAsAdmin");
 MenuEditOption.Text = LocalizationManager.GetString("ContextMenu_EditItem");
@@ -493,6 +503,11 @@ MenuEditOption.Text = LocalizationManager.GetString("ContextMenu_EditItem");
         {
             // Start the process
             await StartAssociatedProcess();
+        }
+
+        private async void MenuAlternateOpenOption_Click(object sender, RoutedEventArgs e)
+        {
+            await StartAssociatedProcess(minimize: _alternateMinimize);
         }
 
         private async void MenuAdminOption_Click(object sender, RoutedEventArgs e)
@@ -565,8 +580,9 @@ MenuEditOption.Text = LocalizationManager.GetString("ContextMenu_EditItem");
          // Show the EditItemWindow
 editItemWindow = new EditItemWindow();
   editItemWindow.EditDialogImage.Source = this.ImageSource;
-      editItemWindow.EditDisplayTextTextBox.Text = this.DisplayText;
-        editItemWindow.EditLinkTextBox.Text = this.Link ?? this.ExecutingPath; // NEW: Load Link field
+            editItemWindow.EditDescriptionTextBox.Text = Description;
+            editItemWindow.EditDisplayTextTextBox.Text = this.DisplayText;
+        editItemWindow.EditLinkTextBox.Text = string.IsNullOrWhiteSpace(Link) ? ExecutingPath : Link;
       TempCustomImagePath = this.CustomImagePath;
 
    // Set localized label text and tooltips
@@ -607,7 +623,8 @@ if (!this.ExecutingPath.StartsWith("https://") && !this.ExecutingPath.StartsWith
 private void SaveBtn_Click(object sender, RoutedEventArgs e)
       {
         // Update props of this GridViewTile
-       this.DisplayText = editItemWindow.EditDisplayTextTextBox.Text;
+            Description = editItemWindow.EditDescriptionTextBox.Text;
+            this.DisplayText = editItemWindow.EditDisplayTextTextBox.Text;
        this.Link = editItemWindow.EditLinkTextBox.Text; // NEW: Save Link field
   this.ImageSource = editItemWindow.EditDialogImage.Source as BitmapImage;
       this.CustomImagePath = TempCustomImagePath;

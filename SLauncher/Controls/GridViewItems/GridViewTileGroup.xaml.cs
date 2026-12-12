@@ -66,30 +66,18 @@ namespace SLauncher.Controls.GridViewItems
             new PropertyMetadata(default(double), new PropertyChangedCallback(OnSizeChanged)));
 
         private static void OnSizeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+            => ((GridViewTileGroup)d).RefreshAppearance();
+
+        internal void RefreshAppearance()
         {
-            GridViewTileGroup gridViewTileGroup = d as GridViewTileGroup;
-            double? newScale = e.NewValue as double?;
-            if (newScale != null)
+            if (Size <= 0) return;
+            double scale = Math.Sqrt(Size);
+            TileAppearance.Apply(ControlBorder, TileText, scale);
+            ItemsPreviewGrid.Margin = new Thickness(0, scale * 2.5, 0, 0);
+            foreach (Image image in ItemsPreviewGrid.Children)
             {
-                // Calculate new dimensions
-                double newSize = Math.Sqrt(newScale.Value);
-                double newWidth = 105 * newSize;
-                double newHeight = 95 * newSize;
-
-                // Update control dimensions
-                gridViewTileGroup.ControlBorder.Width = newWidth;
-                gridViewTileGroup.ControlBorder.Height = newHeight;
-                gridViewTileGroup.ItemsPreviewGrid.Margin = new Thickness(0, newSize * 2.5, 0, 0);
-
-                // Update image controls (icon size scales)
-                foreach (Image image in gridViewTileGroup.ItemsPreviewGrid.Children)
-                {
-                    image.Margin = new Thickness(newSize * 2.5);
-                    image.Stretch = Stretch.Uniform;
-                }
-
-                // KEEP font size FIXED at 12 (do not scale with icon size)
-                gridViewTileGroup.TileText.FontSize = 12;
+                image.Margin = new Thickness(scale * 2.5);
+                image.Stretch = Stretch.Uniform;
             }
         }
 
@@ -212,16 +200,6 @@ namespace SLauncher.Controls.GridViewItems
         }
 
         // Event Handlers
-        private void GroupPanel_PointerPressed(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
-        {
-            HighlightControl();
-        }
-
-        private void GroupPanel_PointerReleased(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
-        {
-            UnhighlightControl();
-        }
-
         private async void GroupPanel_Tapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
         {
             GroupNameLabel.Text = LocalizationManager.GetString("Group_NameLabel");

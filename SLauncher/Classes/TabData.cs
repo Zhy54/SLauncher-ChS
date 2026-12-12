@@ -62,5 +62,16 @@ namespace SLauncher.Classes
         /// </summary>
         [JsonPropertyName("selectedTabIndex")]
         public int SelectedTabIndex { get; set; } = 0;
+
+        // Older files have no marker. Allow a deliberate rename back to 主 after migration.
+        [JsonPropertyName("tabNamesVersion")]
+        public int TabNamesVersion { get; set; }
+
+        public string GetTabName(int index, string language, string defaultName)
+        {
+            string name = Tabs[index].Name;
+            return TabNamesVersion == 0 && index == 0 && language == "zh-CN" && name == "主"
+                ? defaultName : name;
+        }
     }
 }

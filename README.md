@@ -1,5 +1,7 @@
 ﻿# SLauncher
 
+> Simplified Chinese and new English text were AI-assisted. Japanese and Korean retain upstream translations, with AI-translated additions and revisions pending native-speaker review. All four locales have 194 keys each. Key sets, format placeholders and file filters have been checked.
+
 <div align="center">
 
 <img src=".github/images/icon.png" alt="SLauncher Logo" width="128" height="128">

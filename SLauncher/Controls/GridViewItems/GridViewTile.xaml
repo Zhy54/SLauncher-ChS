@@ -32,7 +32,7 @@
             AllowDrop="True">
             <Grid.RowDefinitions>
                 <RowDefinition Height="5*" />
-                <RowDefinition Height="2*" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
             <Grid
@@ -69,6 +69,11 @@
                             <FontIcon x:Name="MenuOpenOptionIcon" Glyph="&#xE8E5;" />
                         </MenuFlyoutItem.Icon>
                     </MenuFlyoutItem>
+
+                    <MenuFlyoutItem
+                        x:Name="MenuAlternateOpenOption"
+                        Click="MenuAlternateOpenOption_Click"
+                        Text="Open and keep SLauncher open" />
 
                     <MenuFlyoutItem
                         x:Name="MenuAdminOption"

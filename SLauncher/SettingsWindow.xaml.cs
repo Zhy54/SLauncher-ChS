@@ -59,15 +59,21 @@ namespace SLauncher
         FullscreenToggleSwitch.IsOn = UserSettingsClass.UseFullscreen;
         // UpdateSettingsWindowUI restores the selection by its stable index.
     
-     // Set startup toggle
-            StartWithWindowsToggleSwitch.IsOn = UserSettingsClass.StartWithWindows;
+            // Reading a legacy preference or opening Settings must never register this copy.
+            StartWithWindowsToggleSwitch.Toggled -= StartWithWindowsToggleSwitch_Toggled;
+            StartWithWindowsToggleSwitch.IsOn = StartupManager.IsRegistered();
+            StartWithWindowsToggleSwitch.Toggled += StartWithWindowsToggleSwitch_Toggled;
 
+            InitializeTileOptions();
             KeepOpenOnLaunchToggleSwitch.IsOn = !UserSettingsClass.MinimizeOnItemLaunch;
             KeepInTaskbarToggleSwitch.IsOn = UserSettingsClass.KeepInTaskbar;
+            AlwaysOnTopToggleSwitch.IsOn = UserSettingsClass.AlwaysOnTop;
             KeepOpenOnLaunchToggleSwitch.Toggled += KeepOpenOnLaunchToggleSwitch_Toggled;
             KeepInTaskbarToggleSwitch.Toggled += KeepInTaskbarToggleSwitch_Toggled;
+            AlwaysOnTopToggleSwitch.Toggled += AlwaysOnTopToggleSwitch_Toggled;
             KeepOpenOnLaunchToggleSwitch.Unloaded += (s, e) => KeepOpenOnLaunchToggleSwitch.Toggled -= KeepOpenOnLaunchToggleSwitch_Toggled;
             KeepInTaskbarToggleSwitch.Unloaded += (s, e) => KeepInTaskbarToggleSwitch.Toggled -= KeepInTaskbarToggleSwitch_Toggled;
+            AlwaysOnTopToggleSwitch.Unloaded += (s, e) => AlwaysOnTopToggleSwitch.Toggled -= AlwaysOnTopToggleSwitch_Toggled;
 
     // Update hotkey button text
             UpdateHotkeyButtonText();

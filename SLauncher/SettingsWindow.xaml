@@ -92,6 +92,18 @@
                     </ComboBox>
                 </wct:SettingsCard>
 
+                <wct:SettingsCard x:Name="TileWidthCard" Margin="0,5,0,0" Header="Tile width">
+                    <NumberBox x:Name="TileWidthBox" Width="150" Minimum="80" Maximum="240"
+                               SmallChange="1" LargeChange="10" SpinButtonPlacementMode="Inline" />
+                </wct:SettingsCard>
+                <wct:SettingsCard x:Name="LabelFontCard" Margin="0,5,0,0" Header="Label font">
+                    <ComboBox x:Name="LabelFontBox" Width="220" IsTextSearchEnabled="True" />
+                </wct:SettingsCard>
+                <wct:SettingsCard x:Name="LabelSizeCard" Margin="0,5,0,0" Header="Label font size">
+                    <NumberBox x:Name="LabelSizeBox" Width="150" Minimum="10" Maximum="24"
+                               SmallChange="1" LargeChange="2" SpinButtonPlacementMode="Inline" />
+                </wct:SettingsCard>
+
                 <wct:SettingsCard x:Name="KeepOpenOnLaunchSettingsCard"
                     Margin="0,5,0,0"
                     Description="Keep the SLauncher window open after starting an app or opening a file, folder, or website."
@@ -118,6 +130,19 @@
                         OnContent="Yes" />
                 </wct:SettingsCard>
 
+                <wct:SettingsCard x:Name="AlwaysOnTopSettingsCard"
+                    Margin="0,5,0,0"
+                    Description="Keep the main window above other windows while it is open."
+                    Header="Always on top">
+                    <wct:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE718;" />
+                    </wct:SettingsCard.HeaderIcon>
+                    <ToggleSwitch x:Name="AlwaysOnTopToggleSwitch"
+                        AutomationProperties.Name="Always on top"
+                        OffContent="No"
+                        OnContent="Yes" />
+                </wct:SettingsCard>
+
                 <!--  Start with Windows (within Settings section) -->
   <wct:SettingsCard x:Name="StartupSettingsCard"
  Margin="0,5,0,0"
@@ -129,8 +154,7 @@
         <ToggleSwitch
    x:Name="StartWithWindowsToggleSwitch"
   OffContent="No"
-    OnContent="Yes"
-           Toggled="StartWithWindowsToggleSwitch_Toggled" />
+    OnContent="Yes" />
    </wct:SettingsCard>
 
        <!--  Global Hotkey  -->

@@ -1,5 +1,7 @@
 # SLauncher
 
+> 简体中文和本分支新增的英文文案使用了 AI 辅助。日语、韩语沿用上游已有翻译，新增及调整的条目由 AI 翻译，尚未经母语者全面校对。四种语言各有 194 个资源键，已核对键名、格式占位符和文件筛选规则。欢迎提交带界面位置和建议译文的反馈。
+
 <div align="center">
 
 <img src=".github/images/icon.png" alt="SLauncher 标志" width="128" height="128">

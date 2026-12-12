@@ -107,6 +107,24 @@ namespace SLauncher.Classes
         [System.Runtime.InteropServices.DllImport("user32.dll")]
         private static extern bool IsIconic(IntPtr hWnd);
 
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        public static bool IsForeground(Window window) =>
+            GetForegroundWindow() == WinRT.Interop.WindowNative.GetWindowHandle(window);
+
+        [System.Runtime.InteropServices.DllImport("user32.dll")]
+        private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+
+        // FullScreenPresenter does not expose OverlappedPresenter.IsAlwaysOnTop.
+        public static void SetTopmost(Window window, bool enabled)
+        {
+            const uint SWP_NOSIZE = 1, SWP_NOMOVE = 2, SWP_NOACTIVATE = 0x10;
+            var insertAfter = new IntPtr(enabled ? -1 : -2); // HWND_TOPMOST / HWND_NOTOPMOST
+            SetWindowPos(WinRT.Interop.WindowNative.GetWindowHandle(window), insertAfter,
+                0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
+        }
+
         private const int SW_MINIMIZE = 6;
         private const int SW_RESTORE = 9;
 

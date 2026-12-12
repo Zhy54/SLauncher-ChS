@@ -84,9 +84,9 @@ catch (Exception ex)
             }
         }
 
-        internal void MinimizeAfterItemLaunch()
+        internal void MinimizeAfterItemLaunch(bool? minimize = null)
         {
-            if (UserSettingsClass.MinimizeOnItemLaunch)
+            if (minimize ?? UserSettingsClass.MinimizeOnItemLaunch)
                 MinimizeOrHide();
         }
 
@@ -142,7 +142,8 @@ try
 
         private void ToggleWindowVisibility()
         {
-            if (AppWindow.IsVisible && !UIFunctionsClass.IsWindowMinimized(this))
+            if (AppWindow.IsVisible && !UIFunctionsClass.IsWindowMinimized(this) &&
+                (UserSettingsClass.AlwaysOnTop || UIFunctionsClass.IsForeground(this)))
                 MinimizeOrHide();
             else
                 ShowLauncher();

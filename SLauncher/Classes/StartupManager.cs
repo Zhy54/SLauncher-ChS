@@ -1,92 +1,67 @@
 using Microsoft.Win32;
 using System;
 using System.IO;
-using System.Reflection;
 
 namespace SLauncher.Classes
 {
-    /// <summary>
-    /// Class to manage Windows startup registration
-    /// </summary>
     public static class StartupManager
     {
-     private const string AppName = "SLauncher";
-        private const string RegistryKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
+        private const string AppName = "SLauncher";
+        private const string RunKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
 
-        /// <summary>
-        /// Register the application to start with Windows
-        /// </summary>
-  public static bool RegisterStartup()
-     {
-  try
-            {
-     string exePath = Assembly.GetExecutingAssembly().Location.Replace(".dll", ".exe");
- 
-                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RegistryKey, true))
-  {
-      key?.SetValue(AppName, $"\"{exePath}\"");
-      }
-   
-      return true;
-       }
-         catch
-      {
-                return false;
- }
-        }
-
-/// <summary>
-    /// Unregister the application from starting with Windows
-        /// </summary>
-        public static bool UnregisterStartup()
+        // Compact builds have a public launcher one level above app\SLauncher.exe.
+        private static string EntryPath
         {
-     try
-         {
-  using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RegistryKey, true))
-           {
-       key?.DeleteValue(AppName, false);
-       }
-       
-  return true;
-   }
-      catch
+            get
             {
-      return false;
-   }
+                var directory = new DirectoryInfo(AppContext.BaseDirectory);
+                if (directory.Name.Equals("app", StringComparison.OrdinalIgnoreCase) && directory.Parent != null)
+                {
+                    string entry = Path.Combine(directory.Parent.FullName, "SLauncher.exe");
+                    if (File.Exists(entry)) return entry;
+                }
+                return Path.Combine(directory.FullName, "SLauncher.exe");
+            }
         }
 
-        /// <summary>
-    /// Check if the application is registered to start with Windows
-        /// </summary>
+        private static bool MatchesThisCopy(RegistryKey key)
+        {
+            string path = (key?.GetValue(AppName) as string)?.Trim().Trim('"');
+            return string.Equals(path, EntryPath, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(path, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase) && path != null;
+        }
+
         public static bool IsRegistered()
         {
-      try
- {
-using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RegistryKey, false))
-{
-    object value = key?.GetValue(AppName);
-           return value != null;
-     }
-     }
-            catch
-       {
-            return false;
-          }
-     }
-
-        /// <summary>
-        /// Update startup registration based on settings
-      /// </summary>
-    public static void UpdateStartupRegistration(bool shouldStart)
-      {
-    if (shouldStart)
-    {
-                RegisterStartup();
-          }
-            else
+            try
             {
-          UnregisterStartup();
+                using var key = Registry.CurrentUser.OpenSubKey(RunKey);
+                return MatchesThisCopy(key);
             }
-      }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+                return false;
+            }
+        }
+
+        public static bool UpdateStartupRegistration(bool enabled)
+        {
+            try
+            {
+                using var key = enabled ? Registry.CurrentUser.CreateSubKey(RunKey)
+                                        : Registry.CurrentUser.OpenSubKey(RunKey, true);
+                if (enabled)
+                    key.SetValue(AppName, $"\"{EntryPath}\"");
+                else if (MatchesThisCopy(key))
+                    key.DeleteValue(AppName, false);
+                return MatchesThisCopy(key) == enabled;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex);
+                return false;
+            }
+        }
     }
 }

@@ -9,6 +9,45 @@ namespace SLauncher
 /// </summary>
     public sealed partial class SettingsWindow
     {
+        private static readonly System.Lazy<string[]> InstalledFontNames = new(() =>
+        {
+            var names = new System.Collections.Generic.SortedSet<string>(System.StringComparer.CurrentCultureIgnoreCase);
+            using var fonts = new System.Drawing.Text.InstalledFontCollection();
+            foreach (var family in fonts.Families)
+            {
+                using (family) names.Add(family.Name);
+            }
+            return System.Linq.Enumerable.ToArray(names);
+        });
+
+        private void InitializeTileOptions()
+        {
+            if (LabelFontBox.Items.Count > 0) return;
+            TileWidthBox.Value = UserSettingsClass.TileWidth;
+            LabelSizeBox.Value = UserSettingsClass.LabelSize;
+            LabelFontBox.Items.Add(new ComboBoxItem { Content = LocalizationManager.GetString("DefaultLabelFont") });
+            LabelFontBox.SelectedIndex = 0;
+            foreach (var name in InstalledFontNames.Value)
+            {
+                LabelFontBox.Items.Add(name);
+                if (name == UserSettingsClass.LabelFont) LabelFontBox.SelectedItem = name;
+            }
+            TileWidthBox.ValueChanged += (s, e) => SaveTileOptions();
+            LabelSizeBox.ValueChanged += (s, e) => SaveTileOptions();
+            LabelFontBox.SelectionChanged += (s, e) => SaveTileOptions();
+        }
+
+        private void SaveTileOptions()
+        {
+            if (!double.IsFinite(TileWidthBox.Value) || !double.IsFinite(LabelSizeBox.Value)) return;
+            UserSettingsClass.TileWidth = TileWidthBox.Value;
+            UserSettingsClass.LabelSize = LabelSizeBox.Value;
+            UserSettingsClass.LabelFont = LabelFontBox.SelectedItem as string ?? "";
+            UserSettingsClass.WriteSettingsFile();
+            App.MainWindow.RefreshGridItems();
+            App.MainWindow.ApplyGridAlignment();
+        }
+
         private void KeepOpenOnLaunchToggleSwitch_Toggled(object sender, RoutedEventArgs e)
         {
             UserSettingsClass.MinimizeOnItemLaunch = !KeepOpenOnLaunchToggleSwitch.IsOn;
@@ -18,6 +57,12 @@ namespace SLauncher
         private void KeepInTaskbarToggleSwitch_Toggled(object sender, RoutedEventArgs e)
         {
             UserSettingsClass.KeepInTaskbar = KeepInTaskbarToggleSwitch.IsOn;
+            UserSettingsClass.WriteSettingsFile();
+        }
+
+        private void AlwaysOnTopToggleSwitch_Toggled(object sender, RoutedEventArgs e)
+        {
+            UserSettingsClass.AlwaysOnTop = AlwaysOnTopToggleSwitch.IsOn;
             UserSettingsClass.WriteSettingsFile();
         }
 
@@ -53,11 +98,17 @@ namespace SLauncher
    /// </summary>
         private void StartWithWindowsToggleSwitch_Toggled(object sender, RoutedEventArgs e)
         {
-    UserSettingsClass.StartWithWindows = StartWithWindowsToggleSwitch.IsOn;
-  UserSettingsClass.WriteSettingsFile();
+            bool requested = StartWithWindowsToggleSwitch.IsOn;
+            if (!StartupManager.UpdateStartupRegistration(requested))
+            {
+                StartWithWindowsToggleSwitch.Toggled -= StartWithWindowsToggleSwitch_Toggled;
+                StartWithWindowsToggleSwitch.IsOn = StartupManager.IsRegistered();
+                StartWithWindowsToggleSwitch.Toggled += StartWithWindowsToggleSwitch_Toggled;
+                return;
+            }
 
-       // Update Windows registry
-       StartupManager.UpdateStartupRegistration(StartWithWindowsToggleSwitch.IsOn);
-     }
+            UserSettingsClass.StartWithWindows = requested;
+            UserSettingsClass.WriteSettingsFile();
+        }
   }
 }
